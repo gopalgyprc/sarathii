@@ -47,7 +47,7 @@ export const siteConfig: SiteConfig = {
     { label: 'Home', href: '/' },
     { label: 'Know Sarathii', href: '/about' },
     { label: 'Books', href: '/books' },
-    { label: 'Insights', href: '/insights' },
+    { label: 'Blogs', href: '/blogs' },
     { label: 'Contact', href: '/contact' },
   ],
   stats: [

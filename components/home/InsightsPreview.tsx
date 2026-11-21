@@ -65,7 +65,7 @@ export function InsightsPreview() {
                   </div>
 
                   <h3 className="font-serif text-xl sm:text-2xl text-[#2A0932] font-semibold group-hover:text-[#4B1458] transition-colors line-clamp-2 leading-snug">
-                    <Link href={`/insights/${article.slug}`}>
+                    <Link href={`/blogs/${article.slug}`}>
                       {article.title}
                     </Link>
                   </h3>
@@ -79,10 +79,10 @@ export function InsightsPreview() {
               {/* Card Footer Link */}
               <div className="px-6 pb-6 pt-1">
                 <Link
-                  href={`/insights/${article.slug}`}
+                  href={`/blogs/${article.slug}`}
                   className="inline-flex items-center gap-2 text-xs sm:text-sm uppercase tracking-wider font-bold text-[#7B2A7A] group-hover:text-[#4B1458] transition-colors"
                 >
-                  <span>Read Article</span>
+                  <span>Read Blog</span>
                   <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
@@ -93,10 +93,10 @@ export function InsightsPreview() {
         {/* Centered Explore Action */}
         <div className="mt-8 text-center">
           <Link
-            href="/insights"
+            href="/blogs"
             className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full text-xs sm:text-sm uppercase tracking-[0.16em] font-bold text-white bg-[#4B1458] hover:bg-[#2A0932] shadow-md transition-all hover:scale-105 active:scale-95 group"
           >
-            <span>Explore All Journal Essays</span>
+            <span>Explore All Blogs &amp; Notes</span>
             <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
           </Link>
         </div>

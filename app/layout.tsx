@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Plus_Jakarta_Sans, Cinzel } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
-import { CustomCursor } from '@/components/ui/CustomCursor'
 import './globals.css'
 
 const cormorant = Cormorant_Garamond({
@@ -109,7 +108,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${cormorant.variable} ${plusJakartaSans.variable} ${cinzel.variable} scroll-smooth`}>
       <body className="font-sans antialiased bg-[#FFFDF9] text-[#1F1722] selection:bg-[#4B1458] selection:text-[#FFFDF9]">
-        <CustomCursor />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

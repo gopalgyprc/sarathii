@@ -118,16 +118,16 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Col 3: Latest Insights (3 cols) */}
+          {/* Col 3: Latest Blogs (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
             <h4 className="font-serif text-xl text-[#E6CFA5] font-normal tracking-wide">
-              Latest Insights
+              Latest Blogs
             </h4>
             <div className="space-y-3.5">
               {articles.slice(0, 3).map((article) => (
                 <Link
                   key={article.slug}
-                  href={`/insights/${article.slug}`}
+                  href={`/blogs/${article.slug}`}
                   className="group block space-y-1"
                 >
                   <span className="text-xs uppercase tracking-wider text-[#D4AF6A] font-bold">

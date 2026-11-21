@@ -10,6 +10,7 @@ export interface Article {
   readTime: string
   image: string
   excerpt: string
+  published?: boolean
   content: {
     intro: string
     sections: {
@@ -19,6 +20,7 @@ export interface Article {
     }[]
     conclusion: string
     takeaways: string[]
+    html?: string
   }
 }
 
