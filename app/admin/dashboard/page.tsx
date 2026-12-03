@@ -45,6 +45,9 @@ export default function AdminDashboardPage() {
 
   // Firebase status & config modal
   const [isFirebase, setIsFirebase] = useState(false)
+  const [firestoreError, setFirestoreError] = useState<string | null>(null)
+  const [deletingSlug, setDeletingSlug] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<{ slug: string; title: string } | null>(null)
   const [firebaseModalOpen, setFirebaseModalOpen] = useState(false)
   const [fbConfig, setFbConfig] = useState({
     apiKey: '',
@@ -58,11 +61,12 @@ export default function AdminDashboardPage() {
   const fetchBlogs = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/blogs?all=true')
+      const res = await fetch('/api/blogs?all=true', { cache: 'no-store' })
       const data = await res.json()
       if (data.success && Array.isArray(data.articles)) {
         setBlogs(data.articles)
         setIsFirebase(Boolean(data.isFirebase))
+        setFirestoreError(data.firestoreError || null)
       }
     } catch (err) {
       console.error('Error fetching blogs:', err)
@@ -114,6 +118,7 @@ export default function AdminDashboardPage() {
       const data = await res.json()
 
       if (res.ok && data.success) {
+        router.refresh()
         showToast(
           nextPublished
             ? `“${slug}” is now LIVE on the website`
@@ -135,24 +140,28 @@ export default function AdminDashboardPage() {
     }
   }
 
-  // Delete Blog
-  const handleDeleteBlog = async (slug: string, title: string) => {
-    if (!confirm(`Are you sure you want to permanently delete "${title}"?`)) {
-      return
-    }
+  // Delete Blog (triggered from Delete Confirmation Modal)
+  const confirmDeleteBlog = async () => {
+    if (!deleteTarget) return
+    const { slug, title } = deleteTarget
+    setDeletingSlug(slug)
 
     try {
-      const res = await fetch(`/api/blogs/${slug}`, { method: 'DELETE' })
+      const res = await fetch(`/api/blogs/${encodeURIComponent(slug)}`, { method: 'DELETE' })
       const data = await res.json()
 
       if (res.ok && data.success) {
         setBlogs((prev) => prev.filter((b) => b.slug !== slug))
-        showToast(`Blog "${title}" deleted successfully`)
+        setDeleteTarget(null)
+        router.refresh()
+        showToast(`Blog "${title}" permanently deleted`)
       } else {
         showToast(data.error || 'Failed to delete blog')
       }
     } catch (err) {
       showToast('Connection error while deleting')
+    } finally {
+      setDeletingSlug(null)
     }
   }
 
@@ -337,6 +346,30 @@ export default function AdminDashboardPage() {
             </Link>
           </div>
         </div>
+
+        {/* Firestore Status Warning Banner (if Cloud Firestore API is disabled / failing) */}
+        {firestoreError && (
+          <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle size={18} className="text-amber-700 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">Cloud Firestore API is currently disabled or unreachable — using local JSON storage</p>
+                <p className="text-amber-800 mt-0.5">
+                  Changes work locally, but on Vercel / production you must enable Cloud Firestore in Firebase project <span className="font-mono font-semibold">sarathii-47663</span> so deletes/edits persist.
+                </p>
+              </div>
+            </div>
+            <a
+              href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=sarathii-47663"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-900 text-white font-semibold hover:bg-amber-800 transition-colors"
+            >
+              <span>Enable Firestore API</span>
+              <ExternalLink size={12} />
+            </a>
+          </div>
+        )}
 
         {/* =================================================================== */}
         {/* 4. STATS BAR */}
@@ -590,23 +623,33 @@ export default function AdminDashboardPage() {
                       {/* DELETE BUTTON */}
                       <button
                         type="button"
-                        onClick={() => handleDeleteBlog(blog.slug, blog.title)}
-                        className="p-2 rounded-xl text-red-600 hover:text-white hover:bg-red-600 border border-red-200 hover:border-red-600 transition-colors cursor-pointer"
+                        disabled={deletingSlug === blog.slug}
+                        onClick={() => setDeleteTarget({ slug: blog.slug, title: blog.title })}
+                        className="p-2 rounded-xl text-red-600 hover:text-white hover:bg-red-600 border border-red-200 hover:border-red-600 transition-colors cursor-pointer disabled:opacity-50"
                         title="Delete blog"
                       >
                         <Trash2 size={14} />
                       </button>
 
                       {/* VIEW LIVE BUTTON */}
-                      <Link
-                        href={`/blogs/${blog.slug}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-xl text-[#7B2A7A] hover:text-[#4B1458] hover:bg-[#FAF8F5] border border-[#E5DDD8] transition-colors"
-                        title="View live blog page"
-                      >
-                        <ExternalLink size={14} />
-                      </Link>
+                      {isPublished ? (
+                        <Link
+                          href={`/blogs/${blog.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 rounded-xl text-[#7B2A7A] hover:text-[#4B1458] hover:bg-[#FAF8F5] border border-[#E5DDD8] transition-colors"
+                          title="View live blog page"
+                        >
+                          <ExternalLink size={14} />
+                        </Link>
+                      ) : (
+                        <span
+                          className="p-2 rounded-xl text-gray-300 border border-[#E5DDD8]/60 cursor-not-allowed"
+                          title="Blog is hidden from the live website. Toggle Live to view."
+                        >
+                          <ExternalLink size={14} />
+                        </span>
+                      )}
                     </div>
                   </div>
                 )
@@ -706,6 +749,57 @@ export default function AdminDashboardPage() {
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* =================================================================== */}
+      {/* 8. DELETE CONFIRMATION MODAL */}
+      {/* =================================================================== */}
+      <AnimatePresence>
+        {deleteTarget && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 12 }}
+              className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-red-200 shadow-2xl relative"
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                  <Trash2 size={18} />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="font-serif text-xl font-bold text-[#2A0932]">
+                    Delete Blog Permanently?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#6E6271] leading-relaxed">
+                    Are you sure you want to delete{' '}
+                    <span className="font-semibold text-[#2A0932]">&ldquo;{deleteTarget.title}&rdquo;</span>?
+                    It will be removed from the dashboard and live website immediately.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E5DDD8]">
+                <button
+                  type="button"
+                  disabled={deletingSlug === deleteTarget.slug}
+                  onClick={() => setDeleteTarget(null)}
+                  className="px-4 py-2 rounded-full text-xs font-semibold text-[#6E6271] hover:text-[#2A0932] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deletingSlug === deleteTarget.slug}
+                  onClick={confirmDeleteBlog}
+                  className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-red-600 text-white hover:bg-red-700 transition-colors shadow-md disabled:opacity-50 cursor-pointer"
+                >
+                  {deletingSlug === deleteTarget.slug ? 'Deleting...' : 'Yes, Delete Blog'}
+                </button>
+              </div>
             </motion.div>
           </div>
         )}

@@ -45,6 +45,10 @@ import {
   sarathiiGenesis,
   sarathiiPhilosophySections,
 } from '@/data/philosophy'
+import { getAllArticles } from '@/lib/blogs-server'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export const metadata: Metadata = {
   title: 'Know Sarathii & Founder J. P. Singh | The Institution & The Mentor',
@@ -65,9 +69,10 @@ const achievementIconMap: Record<string, React.ReactNode> = {
 
 const pillarIconList = [PenTool, Brain, Search, Target, Sparkles, Sun]
 
-export default function AboutPage() {
+export default async function AboutPage() {
   const { whatIsSarathii, thePowerOfAGuide, civilServicesMahabharata, sixPillars, sarathiiPromise } =
     sarathiiGenesis
+  const liveArticles = await getAllArticles(false)
 
   return (
     <div className="flex flex-col min-h-screen bg-[#FFFDF9]">
@@ -763,7 +768,7 @@ export default function AboutPage() {
         </section>
       </main>
 
-      <Footer />
+      <Footer articles={liveArticles} />
     </div>
   )
 }

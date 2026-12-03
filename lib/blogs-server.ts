@@ -4,13 +4,15 @@ import { Article, articles as defaultArticles } from '@/data/articles'
 import { DEFAULT_ADMIN_USER, DEFAULT_ADMIN_PASSWORD, ADMIN_COOKIE_NAME } from '@/lib/admin-config'
 import {
   isFirebaseConfigured,
+  isFirestoreOnCooldown,
+  getLastFirestoreError,
   getFirebaseArticles,
   saveFirebaseArticle,
   deleteFirebaseArticle,
   toggleFirebaseArticleStatus,
 } from '@/lib/firebase'
 
-export { DEFAULT_ADMIN_USER, DEFAULT_ADMIN_PASSWORD, ADMIN_COOKIE_NAME }
+export { DEFAULT_ADMIN_USER, DEFAULT_ADMIN_PASSWORD, ADMIN_COOKIE_NAME, getLastFirestoreError }
 
 const CUSTOM_BLOGS_FILE = path.join(process.cwd(), 'data', 'custom-blogs.json')
 
@@ -28,80 +30,108 @@ export function getLocalCustomArticles(): Article[] {
   return []
 }
 
-export function saveLocalCustomArticles(articles: Article[]): void {
+export function saveLocalCustomArticles(articles: Article[]): { success: boolean; error?: string } {
   try {
     fs.writeFileSync(CUSTOM_BLOGS_FILE, JSON.stringify(articles, null, 2), 'utf-8')
-  } catch (err) {
+    return { success: true }
+  } catch (err: any) {
     console.error('Error writing local custom blogs file:', err)
+    return { success: false, error: err?.message || 'Failed to write local blogs file' }
   }
 }
 
-// Unified Get Articles: Always preserves local articles, merges with Firebase if available
+function mergeCustomAndDefault(
+  customMap: Map<string, Article>,
+  includeUnpublished: boolean
+): Article[] {
+  const result: Article[] = []
+  const seenSlugs = new Set<string>()
+
+  // 1. Add custom / overridden articles first (preserving order)
+  for (const art of customMap.values()) {
+    seenSlugs.add(art.slug)
+    if (art.deleted === true) continue
+    if (!includeUnpublished && art.published === false) continue
+    result.push(art)
+  }
+
+  // 2. Add default articles only if NOT overridden/deleted in customMap
+  for (const defArt of defaultArticles) {
+    if (seenSlugs.has(defArt.slug)) continue
+    if (!includeUnpublished && defArt.published === false) continue
+    result.push({ ...defArt, published: defArt.published !== false })
+  }
+
+  return result
+}
+
+async function runWithTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  fallback: T
+): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), timeoutMs)),
+  ])
+}
+
+// Unified Get Articles: Preserves local deletes/hides, merges newer Firebase entries safely
 export async function getAllArticles(includeUnpublished: boolean = false): Promise<Article[]> {
   const localCustom = getLocalCustomArticles()
   const customMap = new Map<string, Article>()
 
-  // 1. Populate all local custom articles first (guarantees local blogs never disappear)
+  // 1. Populate all local custom articles / overrides / tombstones first
   for (const art of localCustom) {
-    customMap.set(art.slug, art)
+    if (art && art.slug) {
+      customMap.set(art.slug, art)
+    }
   }
 
-  // 2. If Firebase is configured, attempt non-blocking sync with short timeout
-  if (isFirebaseConfigured()) {
+  // 2. If Firebase is configured and healthy, attempt non-blocking sync
+  if (isFirebaseConfigured() && !isFirestoreOnCooldown()) {
     try {
-      const fbPromise = getFirebaseArticles()
-      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000))
-      const fbArticles = await Promise.race([fbPromise, timeoutPromise])
+      const fbArticles = await runWithTimeout(getFirebaseArticles(), 4500, null)
 
       if (fbArticles && Array.isArray(fbArticles) && fbArticles.length > 0) {
-        for (const art of fbArticles) {
-          customMap.set(art.slug, art)
+        let localUpdated = false
+        for (const fbArt of fbArticles) {
+          if (!fbArt || !fbArt.slug) continue
+          const localArt = customMap.get(fbArt.slug)
+          const fbTime = fbArt.updatedAt || 0
+          const localTime = localArt?.updatedAt || 0
+
+          if (!localArt || fbTime > localTime) {
+            customMap.set(fbArt.slug, fbArt)
+            localUpdated = true
+          }
         }
-        // Save merged list only when fb has real articles
-        saveLocalCustomArticles(Array.from(customMap.values()))
+        if (localUpdated) {
+          saveLocalCustomArticles(Array.from(customMap.values()))
+        }
       }
     } catch (err) {
       console.warn('Firebase sync skipped in getAllArticles:', err)
     }
   }
 
-  const custom = Array.from(customMap.values())
-  const combined = [...custom, ...defaultArticles]
-
-  if (!includeUnpublished) {
-    // Filter out blogs where published === false
-    return combined.filter((a) => a.published !== false)
-  }
-
-  return combined
+  return mergeCustomAndDefault(customMap, includeUnpublished)
 }
 
-// Synchronous version for backwards compatibility with Next.js sync calls
 export function getAllArticlesSync(includeUnpublished: boolean = false): Article[] {
   const custom = getLocalCustomArticles()
-  const combined = [...custom, ...defaultArticles]
-
-  if (!includeUnpublished) {
-    return combined.filter((a) => a.published !== false)
+  const customMap = new Map<string, Article>()
+  for (const art of custom) {
+    if (art && art.slug) {
+      customMap.set(art.slug, art)
+    }
   }
-
-  return combined
+  return mergeCustomAndDefault(customMap, includeUnpublished)
 }
 
 export async function getArticleBySlug(slug: string, includeUnpublished: boolean = false): Promise<Article | undefined> {
   const all = await getAllArticles(includeUnpublished)
-  const found = all.find((a) => a.slug === slug)
-  if (found) return found
-
-  // Instant direct fallback to local custom blogs file
-  const localAll = getLocalCustomArticles()
-  const localFound = localAll.find((a) => a.slug === slug)
-  if (localFound) {
-    if (!includeUnpublished && localFound.published === false) return undefined
-    return localFound
-  }
-
-  return undefined
+  return all.find((a) => a.slug === slug)
 }
 
 export function getArticleBySlugSync(slug: string, includeUnpublished: boolean = false): Article | undefined {
@@ -121,34 +151,38 @@ export function getRelatedArticlesSync(currentSlug: string): Article[] {
 
 export async function saveCustomArticle(article: Article): Promise<{ success: boolean; error?: string }> {
   try {
-    if (article.published === undefined) {
-      article.published = true
+    const cleanArticle: Article = {
+      ...article,
+      published: article.published !== false,
+      deleted: false,
+      updatedAt: Date.now(),
     }
 
-    // 1. ALWAYS save to local JSON file FIRST so it is immediately persisted and readable!
+    // 1. Save to local JSON file first
     const existing = getLocalCustomArticles()
-    const duplicateIndex = existing.findIndex((a) => a.slug === article.slug)
-    let updated: Article[]
+    const duplicateIndex = existing.findIndex((a) => a.slug === cleanArticle.slug)
+    const updated =
+      duplicateIndex >= 0
+        ? existing.map((a, i) => (i === duplicateIndex ? cleanArticle : a))
+        : [cleanArticle, ...existing]
 
-    if (duplicateIndex >= 0) {
-      updated = [...existing]
-      updated[duplicateIndex] = article
-    } else {
-      updated = [article, ...existing]
+    const localRes = saveLocalCustomArticles(updated)
+
+    // 2. Sync to Firebase
+    let fbRes: { success: boolean; error?: string } = { success: false, error: 'Firebase not configured' }
+    if (isFirebaseConfigured() && (!localRes.success || !isFirestoreOnCooldown())) {
+      const waitMs = 4500
+      fbRes = await runWithTimeout(
+        saveFirebaseArticle(cleanArticle),
+        waitMs,
+        { success: localRes.success, error: 'Firebase sync timed out' }
+      )
     }
 
-    saveLocalCustomArticles(updated)
-
-    // 2. Sync to Firebase in parallel with timeout, without blocking if Firestore rules/network are slow
-    if (isFirebaseConfigured()) {
-      try {
-        const savePromise = saveFirebaseArticle(article)
-        const timeoutPromise = new Promise<{ success: boolean; error?: string }>((resolve) =>
-          setTimeout(() => resolve({ success: true }), 2500)
-        )
-        await Promise.race([savePromise, timeoutPromise])
-      } catch (fbErr) {
-        console.warn('Firebase sync delayed/failed, but local blog is securely saved:', fbErr)
+    if (!localRes.success && !fbRes.success) {
+      return {
+        success: false,
+        error: `Could not save blog: Local storage error (${localRes.error}) and Firestore error (${fbRes.error || getLastFirestoreError() || 'unavailable'}).`,
       }
     }
 
@@ -161,21 +195,34 @@ export async function saveCustomArticle(article: Article): Promise<{ success: bo
 
 export async function deleteCustomArticle(slug: string): Promise<{ success: boolean; error?: string }> {
   try {
-    // 1. Delete from local JSON file FIRST
+    const now = Date.now()
+    const tombstone = {
+      slug,
+      deleted: true,
+      published: false,
+      updatedAt: now,
+    } as unknown as Article
+
+    // 1. Write deleted tombstone locally
     const existing = getLocalCustomArticles()
     const filtered = existing.filter((a) => a.slug !== slug)
-    saveLocalCustomArticles(filtered)
+    const localRes = saveLocalCustomArticles([...filtered, tombstone])
 
-    // 2. Delete from Firebase
-    if (isFirebaseConfigured()) {
-      try {
-        const delPromise = deleteFirebaseArticle(slug)
-        const timeoutPromise = new Promise<{ success: boolean }>((resolve) =>
-          setTimeout(() => resolve({ success: true }), 2500)
-        )
-        await Promise.race([delPromise, timeoutPromise])
-      } catch (fbErr) {
-        console.warn('Firebase delete delayed:', fbErr)
+    // 2. Sync deleted tombstone to Firebase
+    let fbRes: { success: boolean; error?: string } = { success: false, error: 'Firebase not configured' }
+    if (isFirebaseConfigured() && (!localRes.success || !isFirestoreOnCooldown())) {
+      const waitMs = 4500
+      fbRes = await runWithTimeout(
+        deleteFirebaseArticle(slug, now),
+        waitMs,
+        { success: localRes.success, error: 'Firebase delete timed out' }
+      )
+    }
+
+    if (!localRes.success && !fbRes.success) {
+      return {
+        success: false,
+        error: `Delete failed in production: Local storage is read-only (${localRes.error}) and Cloud Firestore returned: ${fbRes.error || getLastFirestoreError() || 'unavailable'}. Enable Cloud Firestore API in Firebase console.`,
       }
     }
 
@@ -191,24 +238,54 @@ export async function toggleArticlePublishStatus(
   published: boolean
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    // 1. Toggle in local JSON file FIRST
+    const now = Date.now()
     const existing = getLocalCustomArticles()
     const targetIndex = existing.findIndex((a) => a.slug === slug)
+
+    let updatedArticle: Article | undefined
+    let nextLocalList: Article[]
+
     if (targetIndex >= 0) {
-      existing[targetIndex].published = published
-      saveLocalCustomArticles(existing)
+      if (existing[targetIndex].deleted === true) {
+        return { success: false, error: 'Cannot toggle a deleted blog' }
+      }
+      updatedArticle = {
+        ...existing[targetIndex],
+        published,
+        deleted: false,
+        updatedAt: now,
+      }
+      nextLocalList = existing.map((a, i) => (i === targetIndex ? updatedArticle! : a))
+    } else {
+      const found = await getArticleBySlug(slug, true)
+      if (!found) {
+        return { success: false, error: 'Blog not found' }
+      }
+      updatedArticle = {
+        ...found,
+        published,
+        deleted: false,
+        updatedAt: now,
+      }
+      nextLocalList = [updatedArticle, ...existing]
     }
 
-    // 2. Toggle in Firebase if configured
-    if (isFirebaseConfigured()) {
-      try {
-        const togglePromise = toggleFirebaseArticleStatus(slug, published)
-        const timeoutPromise = new Promise<{ success: boolean }>((resolve) =>
-          setTimeout(() => resolve({ success: true }), 2500)
-        )
-        await Promise.race([togglePromise, timeoutPromise])
-      } catch (fbErr) {
-        console.warn('Firebase toggle status delayed:', fbErr)
+    const localRes = saveLocalCustomArticles(nextLocalList)
+
+    let fbRes: { success: boolean; error?: string } = { success: false, error: 'Firebase not configured' }
+    if (isFirebaseConfigured() && updatedArticle && (!localRes.success || !isFirestoreOnCooldown())) {
+      const waitMs = 4500
+      fbRes = await runWithTimeout(
+        toggleFirebaseArticleStatus(slug, published, updatedArticle),
+        waitMs,
+        { success: localRes.success, error: 'Firebase toggle timed out' }
+      )
+    }
+
+    if (!localRes.success && !fbRes.success) {
+      return {
+        success: false,
+        error: `Visibility update failed in production: Local storage is read-only (${localRes.error}) and Cloud Firestore returned: ${fbRes.error || getLastFirestoreError() || 'unavailable'}.`,
       }
     }
 

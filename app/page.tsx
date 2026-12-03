@@ -19,8 +19,14 @@ import { BookShowcase } from '@/components/home/BookShowcase'
 import { InsightsPreview } from '@/components/home/InsightsPreview'
 import { FinalCTA } from '@/components/home/FinalCTA'
 import { ScrollChapterNav } from '@/components/home/ScrollChapterNav'
+import { getAllArticles } from '@/lib/blogs-server'
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
+export default async function HomePage() {
+  const liveArticles = await getAllArticles(false)
+
   return (
     <div className="flex flex-col min-h-screen bg-[#FFFDF9]">
       <Header />
@@ -73,13 +79,13 @@ export default function HomePage() {
         <BookShowcase />
 
         {/* 13: SARATHII JOURNAL & MONOGRAPHS */}
-        <InsightsPreview />
+        <InsightsPreview articles={liveArticles} />
 
         {/* 14: FINAL CTA */}
         <FinalCTA />
       </main>
 
-      <Footer />
+      <Footer articles={liveArticles} />
     </div>
   )
 }

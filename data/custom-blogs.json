@@ -1,44 +1,30 @@
 [
   {
-    "slug": "empowering-families-tools-for-a-safer-healthier-digital-journey",
-    "title": "Empowering families: Tools for a safer, healthier digital journey",
-    "subtitle": "",
-    "category": "Preparation",
-    "author": "Jay Prakash Singh",
-    "authorRole": "Founder & Chief Mentor, Sarathii",
-    "date": "2026-11-21",
-    "formattedDate": "November 21, 2026",
-    "readTime": "1 min read",
-    "image": "/uploads/1795244956726-Empowering_Higher_Education_Through_Ment.png",
-    "excerpt": "Being a parent is one of the toughest jobs out there. At Google and YouTube, we build safety into our products by default.",
-    "published": true,
+    "readTime": "3 min read",
     "content": {
-      "intro": "",
-      "sections": [],
       "conclusion": "",
-      "takeaways": [],
-      "html": "<p data-block-key=\"hro6j\" style=\"font-size: 16px; line-height: 26px; font-family: &quot;Google Sans Flex&quot;, roboto, arial, helvetica, sans-serif; margin-block: 0px; color: rgb(32, 33, 36);\">Being a parent is one of the toughest jobs out there. At Google and YouTube, we build safety into our products by default – giving kids safe spaces to explore and learn, and parents simple, practical tools to guide them.</p><p data-block-key=\"9b50\" style=\"margin: 16px 0px 0px; font-size: 16px; line-height: 26px; font-family: &quot;Google Sans Flex&quot;, roboto, arial, helvetica, sans-serif; margin-block: 0px; color: rgb(32, 33, 36);\">As part of our ongoing focus on youth digital well-being, we’re sharing a few new updates designed to support families across India.</p><h3 data-block-key=\"dvni2\" style=\"-webkit-font-smoothing: antialiased; overflow-wrap: normal; color: rgb(32, 33, 36); font-family: &quot;Google Sans Flex&quot;, roboto, arial, helvetica, sans-serif; font-size: 20px; font-weight: 400; letter-spacing: normal; line-height: 28px; text-rendering: optimizelegibility; hyphens: manual; margin-block: 0px;\"><span style=\"-webkit-font-smoothing: antialiased; font-weight: 700;\">Bringing healthy digital habits to life</span></h3><p data-block-key=\"3gag0\" style=\"font-size: 16px; line-height: 26px; font-family: &quot;Google Sans Flex&quot;, roboto, arial, helvetica, sans-serif; margin-block: 0px; color: rgb(32, 33, 36);\">Earlier this year, we <a href=\"https://blog.google/intl/en-in/company-news/a-new-guide-for-your-familys-digital-wellbeing/\" style=\"background: transparent; color: rgb(26, 115, 232); text-decoration: none;\">introduced</a> our <a href=\"https://services.google.com/fh/files/blogs/youth_digital_wellbeing_guidebook_india.pdf\" rel=\"noopener\" target=\"_blank\" style=\"background: transparent; color: rgb(26, 115, 232); text-decoration: none;\">digital well-being guidebook</a> to help families start healthy conversations around screen time. Now, we’re bringing those guidelines to life.</p>"
-    }
-  },
-  {
+      "sections": [],
+      "html": "<p>jdsggtesting</p>",
+      "intro": "",
+      "takeaways": []
+    },
+    "category": "Preparation",
     "slug": "jhhhg",
     "title": "jhhhg",
     "subtitle": "",
-    "category": "Preparation",
-    "author": "Jay Prakash Singh",
-    "authorRole": "Founder & Chief Mentor, Sarathii",
     "date": "2026-11-21",
-    "formattedDate": "November 21, 2026",
-    "readTime": "3 min read",
-    "image": "/uploads/1795244074196-EquipMedy_Healthcare_Technology_Showcase.png",
     "excerpt": "jdsggtesting",
+    "updatedAt": 1796280663917,
+    "authorRole": "Founder & Chief Mentor, Sarathii",
     "published": true,
-    "content": {
-      "intro": "",
-      "sections": [],
-      "conclusion": "",
-      "takeaways": [],
-      "html": "<p>jdsggtesting</p>"
-    }
+    "image": "/uploads/1795244074196-EquipMedy_Healthcare_Technology_Showcase.png",
+    "author": "Jay Prakash Singh",
+    "formattedDate": "November 21, 2026"
+  },
+  {
+    "slug": "empowering-families-tools-for-a-safer-healthier-digital-journey",
+    "deleted": true,
+    "published": false,
+    "updatedAt": 1796121192953
   }
 ]

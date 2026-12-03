@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { ADMIN_COOKIE_NAME } from '@/lib/admin-config'
-import { toggleArticlePublishStatus, getArticleBySlug } from '@/lib/blogs-server'
+import { toggleArticlePublishStatus } from '@/lib/blogs-server'
 
 interface RouteProps {
   params: Promise<{
@@ -33,6 +34,10 @@ export async function PATCH(request: Request, { params }: RouteProps) {
     if (!result.success) {
       return NextResponse.json({ success: false, error: result.error }, { status: 500 })
     }
+
+    revalidatePath('/', 'layout')
+    revalidatePath('/blogs')
+    revalidatePath(`/blogs/${slug}`)
 
     return NextResponse.json({
       success: true,

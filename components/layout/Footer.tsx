@@ -1,4 +1,6 @@
-import React from 'react'
+'use client'
+
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
@@ -10,10 +12,37 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { siteConfig } from '@/data/site'
-import { articles } from '@/data/articles'
+import { Article } from '@/data/articles'
 import { Container } from '@/components/ui/Container'
 
-export function Footer() {
+interface FooterProps {
+  articles?: Article[]
+}
+
+export function Footer({ articles }: FooterProps) {
+  const [liveArticles, setLiveArticles] = useState<Article[]>(
+    () => (articles ? articles.filter((a) => !a.deleted && a.published !== false) : [])
+  )
+
+  useEffect(() => {
+    if (articles) {
+      setLiveArticles(articles.filter((a) => !a.deleted && a.published !== false))
+      return
+    }
+    let cancelled = false
+    fetch('/api/blogs', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!cancelled && data?.success && Array.isArray(data.articles)) {
+          setLiveArticles(data.articles.filter((a: Article) => !a.deleted && a.published !== false))
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [articles])
+
   return (
     <footer className="bg-[#2A0932] text-[#FFFDF9] pt-10 md:pt-14 pb-8 border-t border-[#D4AF6A]/20 relative overflow-hidden bg-pattern-dark">
       {/* Subtle decorative glow */}
@@ -124,7 +153,7 @@ export function Footer() {
               Latest Blogs
             </h4>
             <div className="space-y-3.5">
-              {articles.slice(0, 3).map((article) => (
+              {liveArticles.slice(0, 3).map((article) => (
                 <Link
                   key={article.slug}
                   href={`/blogs/${article.slug}`}

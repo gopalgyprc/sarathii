@@ -11,6 +11,8 @@ export interface Article {
   image: string
   excerpt: string
   published?: boolean
+  deleted?: boolean
+  updatedAt?: number
   content: {
     intro: string
     sections: {

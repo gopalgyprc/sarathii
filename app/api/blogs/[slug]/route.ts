@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { ADMIN_COOKIE_NAME } from '@/lib/admin-config'
 import { deleteCustomArticle, getArticleBySlug, saveCustomArticle } from '@/lib/blogs-server'
@@ -21,7 +22,14 @@ export async function GET(request: Request, { params }: RouteProps) {
     )
   }
 
-  return NextResponse.json({ success: true, article })
+  return NextResponse.json(
+    { success: true, article },
+    {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+      },
+    }
+  )
 }
 
 export async function PUT(request: Request, { params }: RouteProps) {
@@ -55,6 +63,10 @@ export async function PUT(request: Request, { params }: RouteProps) {
       return NextResponse.json({ success: false, error: result.error }, { status: 500 })
     }
 
+    revalidatePath('/', 'layout')
+    revalidatePath('/blogs')
+    revalidatePath(`/blogs/${slug}`)
+
     return NextResponse.json({
       success: true,
       message: 'Blog updated successfully',
@@ -87,6 +99,10 @@ export async function DELETE(request: Request, { params }: RouteProps) {
         { status: 500 }
       )
     }
+
+    revalidatePath('/', 'layout')
+    revalidatePath('/blogs')
+    revalidatePath(`/blogs/${slug}`)
 
     return NextResponse.json({
       success: true,

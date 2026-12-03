@@ -8,6 +8,7 @@ import { getAllArticles } from '@/lib/blogs-server'
 import { BlogsExplorer } from '@/components/blogs/BlogsExplorer'
 
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export const metadata: Metadata = {
   title: 'Sarathii Blogs | Strategic Insights, Exam Methodologies & Leadership Notes',
@@ -72,7 +73,7 @@ export default async function BlogsPage() {
         </div>
       </main>
 
-      <Footer />
+      <Footer articles={allArticles} />
     </div>
   )
 }

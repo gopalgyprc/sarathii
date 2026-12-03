@@ -2,11 +2,9 @@ import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app'
 import {
   getFirestore,
   collection,
-  getDocs,
+  getDocsFromServer,
   doc,
   setDoc,
-  deleteDoc,
-  updateDoc,
   Firestore,
 } from 'firebase/firestore'
 import fs from 'fs'
@@ -71,9 +69,40 @@ export function saveFirebaseConfig(config: FirebaseConfig): { success: boolean; 
   try {
     fs.writeFileSync(FIREBASE_CONFIG_FILE, JSON.stringify(config, null, 2), 'utf-8')
     cachedDb = null // reset cached connection
+    clearFirestoreCooldown()
     return { success: true }
   } catch (err: any) {
     return { success: false, error: err.message }
+  }
+}
+
+let cachedApp: FirebaseApp | null = null
+let cachedDb: Firestore | null = null
+let lastFirestoreError: string | null = null
+let firestoreCooldownUntil = 0
+
+export function getLastFirestoreError(): string | null {
+  return lastFirestoreError
+}
+
+export function clearFirestoreCooldown(): void {
+  firestoreCooldownUntil = 0
+  lastFirestoreError = null
+}
+
+export function isFirestoreOnCooldown(): boolean {
+  return Date.now() < firestoreCooldownUntil
+}
+
+function recordFirestoreError(err: any): void {
+  const msg = err?.message || String(err)
+  lastFirestoreError = msg
+  if (
+    err?.code === 'permission-denied' ||
+    msg.includes('PERMISSION_DENIED') ||
+    msg.includes('permission-denied')
+  ) {
+    firestoreCooldownUntil = Date.now() + 60_000
   }
 }
 
@@ -81,9 +110,6 @@ export function isFirebaseConfigured(): boolean {
   const config = getFirebaseConfig()
   return Boolean(config.projectId && config.apiKey && config.apiKey.length > 5)
 }
-
-let cachedApp: FirebaseApp | null = null
-let cachedDb: Firestore | null = null
 
 export function getFirebaseApp(): FirebaseApp | null {
   if (cachedApp) return cachedApp
@@ -135,19 +161,22 @@ const COLLECTION_NAME = 'sarathii_blogs'
 
 // Fetch all articles from Firestore
 export async function getFirebaseArticles(): Promise<Article[] | null> {
+  if (isFirestoreOnCooldown()) return null
   const db = getFirebaseDb()
   if (!db) return null
 
   try {
     const colRef = collection(db, COLLECTION_NAME)
-    const snapshot = await getDocs(colRef)
+    const snapshot = await getDocsFromServer(colRef)
     const blogs: Article[] = []
     snapshot.forEach((docSnap) => {
       blogs.push(docSnap.data() as Article)
     })
+    lastFirestoreError = null
     return blogs
   } catch (err) {
     console.error('Firestore getDocs error:', err)
+    recordFirestoreError(err)
     return null
   }
 }
@@ -159,43 +188,53 @@ export async function saveFirebaseArticle(article: Article): Promise<{ success: 
 
   try {
     const docRef = doc(db, COLLECTION_NAME, article.slug)
-    await setDoc(docRef, article, { merge: true })
+    await setDoc(docRef, { ...article, deleted: false, updatedAt: article.updatedAt || Date.now() }, { merge: true })
+    lastFirestoreError = null
     return { success: true }
   } catch (err: any) {
     console.error('Firestore setDoc error:', err)
+    recordFirestoreError(err)
     return { success: false, error: err.message }
   }
 }
 
-// Delete Article in Firestore
-export async function deleteFirebaseArticle(slug: string): Promise<{ success: boolean; error?: string }> {
+// Mark Article Deleted in Firestore (tombstone prevents resurrection & works for default articles too)
+export async function deleteFirebaseArticle(slug: string, updatedAt: number = Date.now()): Promise<{ success: boolean; error?: string }> {
   const db = getFirebaseDb()
   if (!db) return { success: false, error: 'Firebase not configured' }
 
   try {
     const docRef = doc(db, COLLECTION_NAME, slug)
-    await deleteDoc(docRef)
+    await setDoc(docRef, { slug, deleted: true, published: false, updatedAt })
+    lastFirestoreError = null
     return { success: true }
   } catch (err: any) {
-    console.error('Firestore deleteDoc error:', err)
+    console.error('Firestore delete tombstone error:', err)
+    recordFirestoreError(err)
     return { success: false, error: err.message }
   }
 }
 
-// Toggle Display on Website in Firestore
+// Toggle Display on Website in Firestore (setDoc + merge works even if doc wasn't in Firestore yet)
 export async function toggleFirebaseArticleStatus(
   slug: string,
-  published: boolean
+  published: boolean,
+  articleData?: Article
 ): Promise<{ success: boolean; error?: string }> {
   const db = getFirebaseDb()
   if (!db) return { success: false, error: 'Firebase not configured' }
 
   try {
     const docRef = doc(db, COLLECTION_NAME, slug)
-    await updateDoc(docRef, { published })
+    const payload = articleData
+      ? { ...articleData, published, deleted: false, updatedAt: articleData.updatedAt || Date.now() }
+      : { slug, published, deleted: false, updatedAt: Date.now() }
+    await setDoc(docRef, payload, { merge: true })
+    lastFirestoreError = null
     return { success: true }
   } catch (err: any) {
-    console.error('Firestore updateDoc error:', err)
+    console.error('Firestore setDoc toggle error:', err)
+    recordFirestoreError(err)
     return { success: false, error: err.message }
   }
 }

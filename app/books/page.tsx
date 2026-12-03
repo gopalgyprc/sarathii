@@ -9,6 +9,10 @@ import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { featuredBook } from '@/data/books'
 import { BookThemes } from '@/components/books/BookThemes'
+import { getAllArticles } from '@/lib/blogs-server'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export const metadata: Metadata = {
   title: 'Sarathii Publications | Civilizational Works by Founder Jay Prakash Singh',
@@ -16,7 +20,9 @@ export const metadata: Metadata = {
     'Explore "जिन राहों पर सियाराम चले" (वन में और जीवन में) by Sarathii Founder & Chief Mentor Jay Prakash Singh—a profound exploration of ethical leadership, fortitude, and purpose.',
 }
 
-export default function BooksPage() {
+export default async function BooksPage() {
+  const liveArticles = await getAllArticles(false)
+
   return (
     <div className="flex flex-col min-h-screen bg-[#FFFDF9]">
       <Header />
@@ -238,7 +244,7 @@ export default function BooksPage() {
         </section>
       </main>
 
-      <Footer />
+      <Footer articles={liveArticles} />
     </div>
   )
 }

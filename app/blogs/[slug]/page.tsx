@@ -33,19 +33,9 @@ interface PageProps {
   }>
 }
 
-export async function generateStaticParams() {
-  const articles = await getAllArticles(false)
-  return articles.map((article) => ({
-    slug: article.slug,
-  }))
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  let article = await getArticleBySlug(slug, false)
-  if (!article) {
-    article = await getArticleBySlug(slug, true)
-  }
+  const article = await getArticleBySlug(slug, false)
 
   if (!article) {
     return {
@@ -76,10 +66,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function SingleBlogPage({ params }: PageProps) {
   const { slug } = await params
-  let article = await getArticleBySlug(slug, false)
-  if (!article) {
-    article = await getArticleBySlug(slug, true)
-  }
+  const article = await getArticleBySlug(slug, false)
 
   if (!article) {
     notFound()
@@ -87,37 +74,6 @@ export default async function SingleBlogPage({ params }: PageProps) {
 
   const allArticles = await getAllArticles(false)
   const recentArticles = allArticles.filter((a) => a.slug !== slug).slice(0, 3)
-
-  // Default fallback items to ensure sidebar always displays 3 rich blogs matching the layout
-  const defaultRecents = [
-    {
-      slug: 'mental-resilience-exam-success',
-      title: 'Building a Successful Career with Mentorship',
-      formattedDate: 'Nov 18, 2026',
-      image: '/images/insight-resilience.jpg',
-    },
-    {
-      slug: 'ethical-governance-modern-administration',
-      title: 'Digital Learning Made Simple',
-      formattedDate: 'Nov 15, 2026',
-      image: '/images/insight-strategy.jpg',
-    },
-    {
-      slug: 'leadership-mindset-aspirants',
-      title: 'Why Mentorship Matters?',
-      formattedDate: 'Nov 12, 2026',
-      image: '/images/insight-leadership.jpg',
-    },
-  ]
-
-  if (recentArticles.length < 3) {
-    const existingSlugs = new Set([slug, ...recentArticles.map((a) => a.slug)])
-    for (const d of defaultRecents) {
-      if (!existingSlugs.has(d.slug) && recentArticles.length < 3) {
-        recentArticles.push(d as any)
-      }
-    }
-  }
 
   const categories = [
     { name: 'Higher Education', slug: 'Preparation', icon: GraduationCap },
@@ -413,7 +369,7 @@ export default async function SingleBlogPage({ params }: PageProps) {
         </section>
       </main>
 
-      <Footer />
+      <Footer articles={allArticles} />
     </div>
   )
 }

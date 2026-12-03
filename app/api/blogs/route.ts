@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import {
   ADMIN_COOKIE_NAME,
   getAllArticles,
   saveCustomArticle,
+  getLastFirestoreError,
 } from '@/lib/blogs-server'
 import { isFirebaseConfigured } from '@/lib/firebase'
 import { Article } from '@/data/articles'
@@ -26,13 +28,22 @@ export async function GET(request: Request) {
     const includeAll = searchParams.get('all') === 'true'
 
     const all = await getAllArticles(includeAll)
+    const firestoreError = getLastFirestoreError()
 
-    return NextResponse.json({
-      success: true,
-      count: all.length,
-      isFirebase: isFirebaseConfigured(),
-      articles: all,
-    })
+    return NextResponse.json(
+      {
+        success: true,
+        count: all.length,
+        isFirebase: isFirebaseConfigured() && !firestoreError,
+        firestoreError,
+        articles: all,
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+        },
+      }
+    )
   } catch (error) {
     console.error('Error fetching blogs in API:', error)
     return NextResponse.json(
@@ -153,6 +164,10 @@ export async function POST(request: Request) {
         { status: 500 }
       )
     }
+
+    revalidatePath('/', 'layout')
+    revalidatePath('/blogs')
+    revalidatePath(`/blogs/${newArticle.slug}`)
 
     return NextResponse.json({
       success: true,

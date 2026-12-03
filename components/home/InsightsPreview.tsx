@@ -5,11 +5,21 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowRight, Clock } from 'lucide-react'
-import { articles } from '@/data/articles'
+import { Article, articles as defaultArticles } from '@/data/articles'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 
-export function InsightsPreview() {
+interface InsightsPreviewProps {
+  articles?: Article[]
+}
+
+export function InsightsPreview({ articles = defaultArticles }: InsightsPreviewProps) {
+  const visibleArticles = articles.filter((a) => !a.deleted && a.published !== false)
+
+  if (visibleArticles.length === 0) {
+    return null
+  }
+
   return (
     <section id="insights-journal" className="py-10 lg:py-14 bg-[#FFFDF9] relative">
       <Container>
@@ -29,7 +39,7 @@ export function InsightsPreview() {
 
         {/* 3 Editorial Article Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-          {articles.slice(0, 3).map((article, index) => (
+          {visibleArticles.slice(0, 3).map((article, index) => (
             <motion.article
               key={article.slug}
               initial={{ opacity: 0, y: 15 }}
