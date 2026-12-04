@@ -28,6 +28,7 @@ export interface SiteConfig {
     }
     email: string
     phone: string
+    landline: string
     hours: string
   }
   socials: {
@@ -41,7 +42,7 @@ export const siteConfig: SiteConfig = {
   name: 'Sarathii',
   tagline: 'Transform Your Potential into Excellence',
   concept: 'Civil Services & Leadership Mentorship',
-  logo: '/images/sarathii-logo.png',
+  logo: '/sarathii-logo.jpeg',
   founderPortrait: '/images/digitalboard.png',
   navItems: [
     { label: 'Home', href: '/' },
@@ -65,8 +66,9 @@ export const siteConfig: SiteConfig = {
       pincode: '201301',
       full: '1601, A Block, Spectrum Metro, Sector-75, Noida, Gautam Buddha Nagar, Uttar Pradesh 201301',
     },
-    email: 'sarathii@sarathii.online',
-    phone: '+91 123-456-7890',
+    email: 'sarathii@sarathii.info',
+    phone: '+91 9599236767',
+    landline: '01-204248740',
     hours: 'Mon – Sat: 9:00 AM – 6:00 PM IST',
   },
   socials: [

@@ -234,13 +234,13 @@ export default function AdminDashboardPage() {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link href="/" className="inline-block shrink-0">
-              <div className="relative w-20 h-10">
+              <div className="relative w-11 h-11 rounded-full overflow-hidden ring-1 ring-[#D4AF6A]/60 shadow-sm">
                 <Image
                   src={siteConfig.logo}
                   alt="Sarathii Logo"
                   fill
-                  sizes="80px"
-                  className="object-contain"
+                  sizes="44px"
+                  className="object-cover scale-[1.06]"
                   priority
                 />
               </div>

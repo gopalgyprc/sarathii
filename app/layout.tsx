@@ -71,25 +71,22 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: '/favicon.ico',
+        url: '/sarathii-favicon-32.png',
+        type: 'image/png',
         sizes: '32x32',
       },
       {
-        url: '/icon.png',
+        url: '/sarathii-favicon-192.png',
         type: 'image/png',
-        sizes: '512x512',
+        sizes: '192x192',
       },
       {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
+        url: '/sarathii-favicon.ico',
+        sizes: '32x32',
       },
     ],
-    apple: '/apple-icon.png',
-    shortcut: '/favicon.ico',
+    apple: '/apple-icon.png?v=2',
+    shortcut: '/sarathii-favicon-32.png',
   },
 }
 

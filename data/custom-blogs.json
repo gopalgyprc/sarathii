@@ -1,30 +1,64 @@
 [
   {
-    "readTime": "3 min read",
-    "content": {
-      "conclusion": "",
-      "sections": [],
-      "html": "<p>jdsggtesting</p>",
-      "intro": "",
-      "takeaways": []
-    },
-    "category": "Preparation",
-    "slug": "jhhhg",
-    "title": "jhhhg",
-    "subtitle": "",
-    "date": "2026-11-21",
-    "excerpt": "jdsggtesting",
-    "updatedAt": 1796280663917,
-    "authorRole": "Founder & Chief Mentor, Sarathii",
-    "published": true,
-    "image": "/uploads/1795244074196-EquipMedy_Healthcare_Technology_Showcase.png",
-    "author": "Jay Prakash Singh",
-    "formattedDate": "November 21, 2026"
-  },
-  {
     "slug": "empowering-families-tools-for-a-safer-healthier-digital-journey",
     "deleted": true,
     "published": false,
     "updatedAt": 1796121192953
+  },
+  {
+    "slug": "jhhhg",
+    "deleted": true,
+    "published": false,
+    "updatedAt": 1796280907531
+  },
+  {
+    "subtitle": "Firsthand lessons from five decades across administrative management, disaster relief, and national security.",
+    "formattedDate": "January 12, 2026",
+    "published": true,
+    "author": "Jay Prakash Singh",
+    "content": {
+      "takeaways": [
+        "Establish single-point command and verification channels in the opening hours of a crisis.",
+        "Run parallel tracks for immediate humanitarian relief and long-term systemic rehabilitation.",
+        "Foster proactive inter-agency trust with armed forces, police, and civil society.",
+        "Communicate with transparent, reassuring authority to combat misinformation."
+      ],
+      "sections": [
+        {
+          "paragraphs": [
+            "During a flood, industrial disaster, or public order challenge, information in the initial hours is fragmented, distorted, and panic-driven. The first duty of the District Magistrate is establishing single-point operational clarity.",
+            "By creating a 24/7 centralized control room, delegating clear micro-jurisdictions to Sub-Divisional Magistrates and sector officers, and ensuring transparent communication with the media, administrative panic is converted into coordinated, life-saving action."
+          ],
+          "heading": "The Incident Command Architecture in Frontline Administration",
+          "callout": "In moments of crisis, calm communication from the leadership is just as vital as physical logistical deployment."
+        },
+        {
+          "paragraphs": [
+            "A common governance failure is exhausting all administrative energy in immediate fire-fighting while neglecting long-term systemic rehabilitation.",
+            "Strategic public administration demands a parallel two-track architecture: Track A manages emergency sustenance and medical stabilization, while Track B simultaneously drafts the economic reconstruction blueprint, insurance indemnification, and disaster-resilient infrastructure."
+          ],
+          "heading": "Balancing Immediate Relief with Structural Rehabilitation"
+        },
+        {
+          "paragraphs": [
+            "No major public challenge can be resolved by the bureaucracy in isolation. Seamless coordination between the Civil Administration, Police, Armed Forces, Panchayati Raj Institutions, and Civil Society Organizations requires deep institutional trust built before the crisis occurs.",
+            "An effective leader inspires collaboration through humility, respect for domain expertise, and clear shared purpose."
+          ],
+          "heading": "Inter-Institutional Synergy & The Rule of Trust"
+        }
+      ],
+      "intro": "Over my five decades in public governance—leading district administrations during natural calamities, formulating state industrial policies, and managing judicial dispute resolutions—one truth stood out: governance is tested not during tranquil times, but in the crucible of sudden, high-stakes crises. For civil servants and policy architects, mastering crisis leadership is the hallmark of genuine statesmanship.",
+      "conclusion": "Whether in the examination hall drafting policy solutions or on the ground managing a district, approach governance with systemic clarity, moral resolve, and an unwavering commitment to the last citizen in the queue."
+    },
+    "deleted": false,
+    "authorRole": "Founder & Chief Mentor, Sarathii",
+    "slug": "crisis-governance-public-policy",
+    "title": "From District to Secretariat: Navigating Crisis Governance & Public Policy",
+    "date": "2026-01-12",
+    "image": "/images/insight-governance.jpg",
+    "excerpt": "When an unexpected administrative crisis strikes, the standard operating manual rarely suffices. True governance requires rapid field synthesis, inter-departmental trust, and calm decisive leadership.",
+    "readTime": "10 min read",
+    "category": "Leadership",
+    "updatedAt": 1796363792881
   }
 ]

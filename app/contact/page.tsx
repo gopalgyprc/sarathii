@@ -241,21 +241,29 @@ export default function ContactPage() {
                       </div>
                     </div>
 
-                    {/* Phone */}
+                    {/* Phone & Landline */}
                     <div className="flex items-start gap-3.5">
                       <div className="w-11 h-11 rounded-2xl bg-[#4B1458] text-[#E6CFA5] flex items-center justify-center shrink-0 shadow-md">
                         <Phone size={20} />
                       </div>
-                      <div>
+                      <div className="space-y-1">
                         <strong className="block text-[#2A0932] font-semibold text-base font-serif">
                           Consultation Helpline
                         </strong>
-                        <a
-                          href={`tel:${siteConfig.contact.phone.replace(/[^0-9+]/g, '')}`}
-                          className="text-[#4B1458] hover:text-[#7B2A7A] text-sm font-medium transition-colors"
-                        >
-                          {siteConfig.contact.phone}
-                        </a>
+                        <div className="flex flex-col gap-0.5 text-sm">
+                          <a
+                            href={`tel:${siteConfig.contact.phone.replace(/[^0-9+]/g, '')}`}
+                            className="text-[#4B1458] hover:text-[#7B2A7A] font-medium transition-colors"
+                          >
+                            Mobile: {siteConfig.contact.phone}
+                          </a>
+                          <a
+                            href={`tel:${siteConfig.contact.landline.replace(/[^0-9+]/g, '')}`}
+                            className="text-[#4B1458] hover:text-[#7B2A7A] font-medium transition-colors"
+                          >
+                            Office Landline: {siteConfig.contact.landline}
+                          </a>
+                        </div>
                       </div>
                     </div>
 

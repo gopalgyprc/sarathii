@@ -595,13 +595,13 @@ export default function WordStyleBlogWriter() {
           </Link>
 
           <Link href="/" className="inline-block shrink-0">
-            <div className="relative w-16 h-8">
+            <div className="relative w-9 h-9 rounded-full overflow-hidden ring-1 ring-[#D4AF6A]/60">
               <Image
                 src={siteConfig.logo}
                 alt="Sarathii Logo"
                 fill
-                sizes="64px"
-                className="object-contain"
+                sizes="36px"
+                className="object-cover scale-[1.06]"
                 priority
               />
             </div>

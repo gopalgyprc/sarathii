@@ -108,13 +108,13 @@ export default function AdminLoginPage() {
       {/* Header bar */}
       <header className="relative z-10 pt-6 px-6 sm:px-12 flex items-center justify-between">
         <Link href="/" className="inline-block group focus:outline-none">
-          <div className="relative w-24 h-12">
+          <div className="relative w-14 h-14 rounded-full overflow-hidden ring-2 ring-[#D4AF6A]/60 shadow-md">
             <Image
               src={siteConfig.logo}
               alt="Sarathii Logo"
               fill
-              sizes="96px"
-              className="object-contain"
+              sizes="56px"
+              className="object-cover scale-[1.06]"
               priority
             />
           </div>

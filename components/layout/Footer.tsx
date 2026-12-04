@@ -55,13 +55,13 @@ export function Footer({ articles }: FooterProps) {
           {/* Col 1: Brand & Philosophy (4 cols) */}
           <div className="lg:col-span-4 space-y-6">
             <Link href="/" className="inline-block focus:outline-none group">
-              <div className="relative w-28 h-16 transition-transform duration-300 group-hover:scale-105">
+              <div className="relative w-20 h-20 rounded-full overflow-hidden ring-2 ring-[#D4AF6A]/60 shadow-lg transition-transform duration-300 group-hover:scale-105">
                 <Image
                   src={siteConfig.logo}
                   alt="Sarathii Logo"
                   fill
-                  sizes="112px"
-                  className="object-contain"
+                  sizes="80px"
+                  className="object-cover scale-[1.06]"
                 />
               </div>
             </Link>
@@ -197,14 +197,22 @@ export function Footer({ articles }: FooterProps) {
                 </a>
               </div>
 
-              <div className="flex items-center gap-3">
-                <Phone size={18} className="text-[#D4AF6A] shrink-0" />
-                <a
-                  href={`tel:${siteConfig.contact.phone.replace(/[^0-9+]/g, '')}`}
-                  className="hover:text-white transition-colors"
-                >
-                  {siteConfig.contact.phone}
-                </a>
+              <div className="flex items-start gap-3">
+                <Phone size={18} className="text-[#D4AF6A] shrink-0 mt-1" />
+                <div className="flex flex-col gap-1">
+                  <a
+                    href={`tel:${siteConfig.contact.phone.replace(/[^0-9+]/g, '')}`}
+                    className="hover:text-white transition-colors"
+                  >
+                    {siteConfig.contact.phone}
+                  </a>
+                  <a
+                    href={`tel:${siteConfig.contact.landline.replace(/[^0-9+]/g, '')}`}
+                    className="hover:text-white transition-colors text-xs sm:text-sm text-[#E5DDD8]/75"
+                  >
+                    Landline: {siteConfig.contact.landline}
+                  </a>
+                </div>
               </div>
 
               <div className="pt-3">

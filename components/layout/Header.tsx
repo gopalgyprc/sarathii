@@ -42,16 +42,16 @@ export function Header() {
             {/* Logo */}
             <Link
               href="/"
-              className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] rounded-xl p-1 transition-transform duration-300 group-hover:scale-105"
+              className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A] rounded-full p-0.5 transition-transform duration-300 group-hover:scale-105"
               aria-label="Sarathii Home"
             >
-              <div className="relative w-20 sm:w-24 h-12 sm:h-14 transition-transform duration-300">
+              <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden ring-2 ring-[#D4AF6A]/60 shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-transform duration-300">
                 <Image
                   src={siteConfig.logo}
                   alt="Sarathii Logo"
                   fill
-                  sizes="96px"
-                  className="object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]"
+                  sizes="56px"
+                  className="object-cover scale-[1.06]"
                   priority
                 />
               </div>
