@@ -59,7 +59,7 @@ export function Header() {
 
             {/* Desktop Navigation - Clean, Sharp, Luminous Typography */}
             <nav
-              className="hidden md:flex items-center gap-7 lg:gap-10"
+              className="hidden md:flex items-center gap-4 lg:gap-6 xl:gap-8"
               aria-label="Main Navigation"
             >
               {siteConfig.navItems.map((item) => {
@@ -72,7 +72,7 @@ export function Header() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`relative text-sm lg:text-[0.95rem] uppercase tracking-[0.15em] transition-colors duration-200 py-1.5 ${
+                    className={`relative text-xs lg:text-sm uppercase tracking-[0.12em] whitespace-nowrap transition-colors duration-200 py-1.5 ${
                       isActive
                         ? 'text-[#E6CFA5] font-bold'
                         : 'text-[#FFFDF9]/90 hover:text-[#E6CFA5] font-semibold'

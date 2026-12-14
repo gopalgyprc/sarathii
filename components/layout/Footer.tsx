@@ -130,7 +130,7 @@ export function Footer({ articles }: FooterProps) {
               Navigation
             </h4>
             <ul className="space-y-3 text-sm sm:text-base">
-              {siteConfig.navItems.map((item) => (
+              {[...siteConfig.navItems, { label: 'Our Philosophy', href: '/philosophy' }].map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

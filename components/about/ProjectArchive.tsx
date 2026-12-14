@@ -47,7 +47,7 @@ export function ProjectArchive() {
   }
 
   return (
-    <section className="py-14 lg:py-20 bg-[#1F0724] text-[#FFFDF9] bg-pattern-dark relative overflow-hidden border-b border-[#D4AF6A]/30">
+    <section className="py-8 lg:py-10 bg-[#1F0724] text-[#FFFDF9] bg-pattern-dark relative overflow-hidden border-b border-[#D4AF6A]/30">
       {/* Ambient background glow */}
       <div className="absolute top-1/3 left-0 w-[500px] h-[500px] bg-[#7B2A7A]/25 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 right-0 w-[500px] h-[500px] bg-[#D4AF6A]/15 rounded-full blur-3xl pointer-events-none" />

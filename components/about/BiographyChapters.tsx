@@ -29,7 +29,7 @@ export function BiographyChapters() {
   }
 
   return (
-    <section className="py-12 lg:py-18 bg-[#FFFDF9] relative overflow-hidden border-b border-[#E5DDD8]">
+    <section className="py-8 lg:py-10 bg-[#FFFDF9] relative overflow-hidden border-b border-[#E5DDD8]">
       {/* Background ambient lighting */}
       <div className="absolute top-20 right-0 w-[500px] h-[500px] bg-[#4B1458]/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-20 left-0 w-[450px] h-[450px] bg-[#D4AF6A]/10 rounded-full blur-3xl pointer-events-none" />

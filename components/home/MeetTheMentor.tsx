@@ -23,6 +23,7 @@ import {
 import { knowThySarathii } from '@/data/about'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { AspirantGainsGrid } from '@/components/about/AspirantGainsGrid'
 
 const selectionIcons = [Shield, Briefcase, Award, Scale]
 
@@ -41,7 +42,7 @@ export function MeetTheMentor() {
   } = knowThySarathii
 
   return (
-    <section id="meet-the-mentor" className="py-12 lg:py-20 bg-[#FFFDF9] relative overflow-hidden border-b border-[#E5DDD8]/60">
+    <section id="meet-the-mentor" className="py-8 lg:py-12 bg-[#FFFDF9] relative overflow-hidden border-b border-[#E5DDD8]/60">
       {/* Background ambient accents */}
       <div className="absolute top-10 right-0 w-[500px] h-[500px] bg-[#4B1458]/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-0 w-[450px] h-[450px] bg-[#D4AF6A]/10 rounded-full blur-3xl pointer-events-none" />
@@ -249,47 +250,7 @@ export function MeetTheMentor() {
         {/* =================================================================== */}
         {/* 4. BY CHOOSING HIM AS A MENTOR, AN ASPIRANT GAINS (5 CORE PILLARS) */}
         {/* =================================================================== */}
-        <div className="mt-12 space-y-6">
-          <div className="text-center max-w-3xl mx-auto space-y-2">
-            <span className="text-xs uppercase tracking-[0.2em] font-bold text-[#7B2A7A]">
-              The Mentor&apos;s Gift to Serious Aspirants
-            </span>
-            <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#2A0932] font-normal">
-              By Choosing Him as a Mentor, an Aspirant Gains:
-            </h3>
-            <p className="text-sm sm:text-base text-[#6E6271]">
-              More than four decades of distinguished service in the Indian Army, the IAS, the Judiciary, and research—combined with extensive engagement across all sections of society—endow him with rare practical wisdom.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {aspirantGains.map((gain) => (
-              <div
-                key={gain.number}
-                className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E5DDD8] hover:border-[#D4AF6A] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="w-8 h-8 rounded-full bg-[#2A0932] text-[#D4AF6A] font-serif text-xs font-bold flex items-center justify-center">
-                      {gain.number}
-                    </span>
-                    <span className="text-xs uppercase tracking-wider text-[#7B2A7A] font-bold">
-                      {gain.pillar}
-                    </span>
-                  </div>
-
-                  <h4 className="font-serif text-xl font-bold text-[#2A0932] leading-snug group-hover:text-[#4B1458] transition-colors">
-                    {gain.title}
-                  </h4>
-
-                  <p className="text-xs sm:text-sm text-[#5D5060] leading-relaxed">
-                    {gain.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <AspirantGainsGrid gains={aspirantGains} />
 
         {/* =================================================================== */}
         {/* 5. BOTTOM INVITATION BAR */}

@@ -47,6 +47,7 @@ export const siteConfig: SiteConfig = {
   navItems: [
     { label: 'Home', href: '/' },
     { label: 'Know Sarathii', href: '/about' },
+    { label: 'Why Choose Sarathii', href: '/why-choose-sarathii' },
     { label: 'Books', href: '/books' },
     { label: 'Blogs', href: '/blogs' },
     { label: 'Contact', href: '/contact' },

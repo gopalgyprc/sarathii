@@ -226,7 +226,7 @@ export function ExperienceArchive() {
   return (
     <section
       id="experience-archive"
-      className="py-12 lg:py-20 bg-[#FFFDF9] relative overflow-hidden border-t border-[#E5DDD8]"
+      className="py-8 lg:py-10 bg-[#FFFDF9] relative overflow-hidden border-t border-[#E5DDD8]"
     >
       <Container>
         <SectionHeading

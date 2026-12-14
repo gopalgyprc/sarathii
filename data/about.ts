@@ -494,7 +494,7 @@ export interface KnowThySarathii {
 }
 
 export const knowThySarathii: KnowThySarathii = {
-  title: 'Know Thy Sarathii',
+  title: 'Know Your Sarathii',
   founderName: 'J. P. Singh',
   subtitle: 'A Man of Exceptional Ability and Rare Accomplishment',
   leadBio:

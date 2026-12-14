@@ -18,10 +18,8 @@ import {
   CheckCircle2,
   Landmark,
   FileText,
-  Crown,
   Target,
   Globe,
-  Bot,
   HelpCircle,
   Brain,
   PenTool,
@@ -35,6 +33,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 import { BiographyChapters } from '@/components/about/BiographyChapters'
 import { ProjectArchive } from '@/components/about/ProjectArchive'
 import { ExperienceArchive } from '@/components/about/ExperienceArchive'
+import { AspirantGainsGrid } from '@/components/about/AspirantGainsGrid'
 import {
   founderProfile,
   careerMilestones,
@@ -70,8 +69,7 @@ const achievementIconMap: Record<string, React.ReactNode> = {
 const pillarIconList = [PenTool, Brain, Search, Target, Sparkles, Sun]
 
 export default async function AboutPage() {
-  const { whatIsSarathii, thePowerOfAGuide, civilServicesMahabharata, sixPillars, sarathiiPromise } =
-    sarathiiGenesis
+  const { sixPillars, sarathiiPromise } = sarathiiGenesis
   const liveArticles = await getAllArticles(false)
 
   return (
@@ -113,23 +111,29 @@ export default async function AboutPage() {
                 </p>
 
                 {/* 4-Column Metric Showcase Strip */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 max-w-2xl mx-auto lg:mx-0">
-                  <div className="bg-white/5 backdrop-blur-md py-2.5 px-3 rounded-2xl border border-white/10 text-center">
-                    <div className="font-serif text-xl sm:text-2xl text-[#E6CFA5] font-bold">50+ Years</div>
-                    <div className="text-xs text-[#E5DDD8]/90 uppercase tracking-wider font-semibold mt-0.5">Public Service</div>
-                  </div>
-                  <div className="bg-white/5 backdrop-blur-md py-2.5 px-3 rounded-2xl border border-white/10 text-center">
-                    <div className="font-serif text-xl sm:text-2xl text-white font-bold">4 Pillars</div>
-                    <div className="text-xs text-[#E5DDD8]/90 uppercase tracking-wider font-semibold mt-0.5">Lived Disciplines</div>
-                  </div>
-                  <div className="bg-white/5 backdrop-blur-md py-2.5 px-3 rounded-2xl border border-white/10 text-center">
-                    <div className="font-serif text-xl sm:text-2xl text-[#E6CFA5] font-bold">1:1 Focus</div>
-                    <div className="text-xs text-[#E5DDD8]/90 uppercase tracking-wider font-semibold mt-0.5">Direct Mentorship</div>
-                  </div>
-                  <div className="bg-white/5 backdrop-blur-md py-2.5 px-3 rounded-2xl border border-white/10 text-center">
-                    <div className="font-serif text-xl sm:text-2xl text-white font-bold">Author</div>
-                    <div className="text-xs text-[#E5DDD8]/90 uppercase tracking-wider font-semibold mt-0.5">Civilizational Work</div>
-                  </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 max-w-2xl mx-auto lg:mx-0">
+                  {[
+                    { value: '50+ Years', label: 'Public Service', accent: true },
+                    { value: '4 Pillars', label: 'Lived Disciplines', accent: false },
+                    { value: '1:1 Focus', label: 'Direct Mentorship', accent: true },
+                    { value: 'Author', label: 'Civilizational Work', accent: false },
+                  ].map((stat) => (
+                    <div
+                      key={stat.value}
+                      className="flex flex-col items-center justify-start bg-white/[0.06] backdrop-blur-md py-3.5 px-2.5 rounded-2xl border border-[#D4AF6A]/25 text-center shadow-sm"
+                    >
+                      <div
+                        className={`font-serif lining-nums text-xl sm:text-2xl font-bold leading-none whitespace-nowrap ${
+                          stat.accent ? 'text-[#E6CFA5]' : 'text-white'
+                        }`}
+                      >
+                        {stat.value}
+                      </div>
+                      <div className="text-[10px] sm:text-[11px] text-[#E5DDD8]/85 uppercase tracking-[0.06em] font-semibold mt-1.5 leading-snug">
+                        {stat.label}
+                      </div>
+                    </div>
+                  ))}
                 </div>
 
                 {/* Action Buttons */}
@@ -138,7 +142,7 @@ export default async function AboutPage() {
                     href="#know-thy-sarathii"
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs uppercase tracking-[0.14em] font-semibold text-[#2A0932] bg-[#E6CFA5] hover:bg-[#FFFDF9] shadow-lg transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
                   >
-                    <span>Know Thy Sarathii</span>
+                    <span>Know Your Sarathii</span>
                     <ArrowRight size={13} />
                   </a>
                   <a
@@ -199,121 +203,11 @@ export default async function AboutPage() {
         </section>
 
         {/* =================================================================== */}
-        {/* 1.5 WHAT IS A SARATHII? — THE POWER OF A GUIDE & CIVIL SERVICES AS MAHABHARATA */}
-        {/* =================================================================== */}
-        <section id="what-is-sarathii" className="py-14 lg:py-20 bg-[#17031B] text-white relative overflow-hidden border-b border-[#D4AF6A]/30">
-          <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-[#7B2A7A]/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-1/4 w-[450px] h-[450px] bg-[#D4AF6A]/15 rounded-full blur-3xl pointer-events-none" />
-
-          <Container className="relative z-10">
-            <SectionHeading
-              align="center"
-              kicker="The Genesis · Parthasarathii"
-              title={
-                <>
-                  What is a Sarathii? —{' '}
-                  <span className="font-serif italic font-normal text-[#E6CFA5]">
-                    The Power of a Guide
-                  </span>
-                </>
-              }
-              description="Standing on the brink of Kurukshetra, Arjuna possessed near invincibility. Yet he realized that when opponents are evenly matched, victory depends upon something greater than mere capability: guidance."
-              theme="dark"
-            />
-
-            {/* Editorial Showcase Grid */}
-            <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-              
-              {/* Definition Card (5 cols) */}
-              <div className="lg:col-span-5 bg-gradient-to-br from-[#2A0932] via-[#350C3E] to-[#1F0724] rounded-3xl p-6 sm:p-8 lg:p-10 border border-[#D4AF6A]/40 shadow-2xl flex flex-col justify-between">
-                <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-xs uppercase tracking-widest text-[#E6CFA5] border border-white/15">
-                    <Compass size={13} className="text-[#D4AF6A]" />
-                    <span>{whatIsSarathii.title}</span>
-                  </div>
-
-                  <h3 className="font-serif text-2xl sm:text-3xl text-white font-normal leading-tight">
-                    {whatIsSarathii.subtitle}
-                  </h3>
-
-                  <p className="text-sm sm:text-base text-[#E5DDD8] leading-relaxed font-light">
-                    {whatIsSarathii.definition}
-                  </p>
-                </div>
-
-                <div className="mt-6 pt-5 border-t border-white/10 p-4 rounded-2xl bg-white/[0.04] border border-[#D4AF6A]/30">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#D4AF6A]">
-                    <Crown size={14} />
-                    <span>The Supreme Benchmark</span>
-                  </div>
-                  <p className="font-serif text-sm sm:text-base italic text-[#E6CFA5] mt-1">
-                    &ldquo;{whatIsSarathii.idealExample}&rdquo;
-                  </p>
-                </div>
-              </div>
-
-              {/* Kurukshetra & The Modern Mahabharata (7 cols) */}
-              <div className="lg:col-span-7 space-y-6">
-                
-                {/* Arjuna & Krishna card */}
-                <div className="bg-[#2A0932]/70 rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                    <span className="text-xs uppercase tracking-widest text-[#D4AF6A] font-bold">
-                      {thePowerOfAGuide.title}
-                    </span>
-                    <span className="text-xs font-serif italic text-[#E6CFA5]">
-                      {thePowerOfAGuide.subtitle}
-                    </span>
-                  </div>
-
-                  <p className="text-sm sm:text-base text-[#E5DDD8] leading-relaxed">
-                    {thePowerOfAGuide.arjunaContext}
-                  </p>
-                  <p className="text-sm sm:text-base text-[#E5DDD8] leading-relaxed">
-                    {thePowerOfAGuide.deeperTruth}
-                  </p>
-                  <p className="text-sm sm:text-base text-[#E5DDD8] leading-relaxed">
-                    {thePowerOfAGuide.theChoice}
-                  </p>
-                  <p className="text-sm sm:text-base text-[#E6CFA5] italic font-serif leading-relaxed border-t border-white/10 pt-3">
-                    &ldquo;{thePowerOfAGuide.kurukshetraDecisiveFactor}&rdquo;
-                  </p>
-                </div>
-
-                {/* Civil Services Exam as Mahabharata */}
-                <div className="bg-[#2A0932]/70 rounded-3xl p-6 sm:p-8 border border-[#D4AF6A]/40 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#D4AF6A]">
-                    <Target size={15} />
-                    <span>{civilServicesMahabharata.title}</span>
-                  </div>
-
-                  <p className="text-sm sm:text-base text-[#E5DDD8] leading-relaxed">
-                    {civilServicesMahabharata.battlefieldComparison}
-                  </p>
-                  <p className="text-sm sm:text-base text-[#E5DDD8] leading-relaxed">
-                    {civilServicesMahabharata.aspirantNeed}
-                  </p>
-                  <p className="text-sm sm:text-base text-[#E5DDD8] leading-relaxed">
-                    {civilServicesMahabharata.sarathiiRole}
-                  </p>
-
-                  <div className="mt-4 p-4 rounded-2xl bg-[#E6CFA5] text-[#2A0932] shadow-lg text-center font-serif text-sm sm:text-base font-bold">
-                    &ldquo;{civilServicesMahabharata.closingMaxim}&rdquo;
-                  </div>
-                </div>
-
-              </div>
-
-            </div>
-          </Container>
-        </section>
-
-        {/* =================================================================== */}
         {/* 2. KNOW THY SARATHII — J. P. SINGH */}
         {/* =================================================================== */}
-        <section id="know-thy-sarathii" className="py-14 lg:py-20 bg-[#FDFBF7] border-b border-[#E5DDD8]/70">
+        <section id="know-thy-sarathii" className="py-8 lg:py-10 bg-[#FDFBF7] border-b border-[#E5DDD8]/70">
           <Container>
-            <div className="max-w-4xl mx-auto text-center space-y-3 mb-10">
+            <div className="max-w-4xl mx-auto text-center space-y-3 mb-6">
               <SectionHeading
                 align="center"
                 kicker="Chief Mentor Profile"
@@ -359,88 +253,6 @@ export default async function AboutPage() {
               ))}
             </div>
 
-            {/* The Extraordinary Context of Achievement Card */}
-            <div className="mt-8 bg-gradient-to-br from-[#2A0932] via-[#380E42] to-[#1A041E] text-white rounded-3xl p-6 sm:p-10 lg:p-12 border-2 border-[#D4AF6A]/40 shadow-2xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-[#D4AF6A]/10 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#7B2A7A]/25 rounded-full blur-3xl pointer-events-none" />
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-                {/* Left Column: Portrait & AI Badge (4 cols) */}
-                <div className="lg:col-span-4 space-y-4">
-                  <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border-2 border-[#D4AF6A]/60 shadow-2xl bg-[#1A041E]">
-                    <Image
-                      src="/images/withboard.png"
-                      alt="J. P. Singh"
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 400px"
-                      className="object-cover object-[center_top]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#1A041E]/90 via-transparent to-transparent pointer-events-none" />
-                    <div className="absolute bottom-3 left-3 right-3 text-left">
-                      <div className="text-sm font-serif font-bold text-white">
-                        J. P. Singh
-                      </div>
-                      <div className="text-[11px] text-[#E6CFA5]">
-                        Army · PCS (SDM in UP) · IAS · Higher Judiciary
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* AI reflection */}
-                  <div className="p-4 rounded-2xl bg-white/[0.06] border border-[#D4AF6A]/40 shadow-inner flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#E6CFA5] text-[#2A0932] flex items-center justify-center shrink-0 mt-0.5">
-                      <Bot size={18} />
-                    </div>
-                    <div>
-                      <div className="text-[10px] uppercase font-bold tracking-widest text-[#E6CFA5]">
-                        AI Evaluation
-                      </div>
-                      <div className="font-serif italic text-base text-white font-semibold mt-0.5">
-                        &ldquo;{knowThySarathii.aiReflection.quote}&rdquo;
-                      </div>
-                      <div className="text-[10px] text-[#E5DDD8]/70 mt-1">
-                        Reflecting upon his rare multifaceted achievements across military, administration, judiciary &amp; scholarship.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Column: Heroic Context Text (8 cols) */}
-                <div className="lg:col-span-8 space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-xs uppercase tracking-widest text-[#E6CFA5] border border-white/15">
-                    <Sparkles size={12} className="text-[#D4AF6A]" />
-                    <span>{knowThySarathii.extraordinaryContext.headline}</span>
-                  </div>
-
-                  <h3 className="font-serif text-2xl sm:text-3xl text-white font-normal leading-tight">
-                    {knowThySarathii.extraordinaryContext.lead}
-                  </h3>
-
-                  <div className="space-y-3 text-sm sm:text-base text-[#E5DDD8] leading-relaxed">
-                    <p>{knowThySarathii.extraordinaryContext.paragraphs[0]}</p>
-                    <p className="p-3.5 rounded-xl bg-white/[0.05] border-l-4 border-[#D4AF6A] text-[#FFFDF9] font-medium">
-                      {knowThySarathii.extraordinaryContext.paragraphs[1]}
-                    </p>
-                    <p className="italic font-serif text-[#E6CFA5]">
-                      &ldquo;{knowThySarathii.extraordinaryContext.paragraphs[2]}&rdquo;
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                    {knowThySarathii.extraordinaryContext.bulletPoints.map((pt, i) => (
-                      <div
-                        key={i}
-                        className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-[#E5DDD8]"
-                      >
-                        <CheckCircle2 size={14} className="text-[#D4AF6A] shrink-0 mt-0.5" />
-                        <span className="leading-snug">{pt}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
             {/* Research & Scholarship */}
             <div className="mt-8 bg-[#F8F5F2] rounded-3xl p-6 sm:p-8 lg:p-10 border border-[#E5DDD8] flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="space-y-3 max-w-3xl">
@@ -468,56 +280,16 @@ export default async function AboutPage() {
             </div>
 
             {/* By Choosing Him as a Mentor, an Aspirant Gains (5 Pillars) */}
-            <div className="mt-12 space-y-6">
-              <div className="text-center max-w-3xl mx-auto space-y-2">
-                <span className="text-xs uppercase tracking-[0.2em] font-bold text-[#7B2A7A]">
-                  The Mentor&apos;s Gift to Serious Aspirants
-                </span>
-                <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#2A0932] font-normal">
-                  By Choosing Him as a Mentor, an Aspirant Gains:
-                </h3>
-                <p className="text-sm sm:text-base text-[#6E6271]">
-                  More than four decades of distinguished service in the Indian Army, the IAS, the Judiciary, and research—combined with extensive engagement across all sections of society—endow him with rare practical wisdom.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {knowThySarathii.aspirantGains.map((gain) => (
-                  <div
-                    key={gain.number}
-                    className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E5DDD8] hover:border-[#D4AF6A] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="w-8 h-8 rounded-full bg-[#2A0932] text-[#D4AF6A] font-serif text-xs font-bold flex items-center justify-center">
-                          {gain.number}
-                        </span>
-                        <span className="text-xs uppercase tracking-wider text-[#7B2A7A] font-bold">
-                          {gain.pillar}
-                        </span>
-                      </div>
-
-                      <h4 className="font-serif text-xl font-bold text-[#2A0932] leading-snug group-hover:text-[#4B1458] transition-colors">
-                        {gain.title}
-                      </h4>
-
-                      <p className="text-xs sm:text-sm text-[#5D5060] leading-relaxed">
-                        {gain.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <AspirantGainsGrid gains={knowThySarathii.aspirantGains} />
           </Container>
         </section>
 
         {/* =================================================================== */}
         {/* 2.5 THE SIX PILLARS OF THE SARATHII METHOD & THE SARATHII PROMISE */}
         {/* =================================================================== */}
-        <section id="six-pillars" className="py-14 lg:py-20 bg-[#FFFDF9] border-b border-[#E5DDD8]">
+        <section id="six-pillars" className="py-8 lg:py-10 bg-[#FFFDF9] border-b border-[#E5DDD8]">
           <Container>
-            <div className="max-w-4xl mx-auto text-center space-y-4 mb-12">
+            <div className="max-w-4xl mx-auto text-center space-y-4 mb-7">
               <SectionHeading
                 align="center"
                 kicker="The Sarathii Standard"
@@ -581,7 +353,7 @@ export default async function AboutPage() {
             </div>
 
             {/* The Sarathii Promise Banner */}
-            <div className="mt-12 max-w-5xl mx-auto bg-gradient-to-r from-[#2A0932] via-[#350C3E] to-[#1F0724] text-white rounded-3xl p-8 sm:p-10 border-2 border-[#D4AF6A]/40 text-center space-y-4 shadow-2xl">
+            <div className="mt-8 max-w-5xl mx-auto bg-gradient-to-r from-[#2A0932] via-[#350C3E] to-[#1F0724] text-white rounded-3xl p-6 sm:p-8 border-2 border-[#D4AF6A]/40 text-center space-y-4 shadow-2xl">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-xs uppercase tracking-widest text-[#E6CFA5] border border-white/15">
                 <Award size={14} className="text-[#D4AF6A]" />
                 <span>{sarathiiPromise.title}</span>
@@ -610,7 +382,7 @@ export default async function AboutPage() {
         {/* =================================================================== */}
         {/* 4. PRESTIGE CAREER CHRONOLOGY (NATURAL JOURNEY STREAM) */}
         {/* =================================================================== */}
-        <section className="py-14 lg:py-20 bg-[#F8F5F2] border-b border-[#E5DDD8] bg-pattern-subtle">
+        <section className="py-8 lg:py-10 bg-[#F8F5F2] border-b border-[#E5DDD8] bg-pattern-subtle">
           <Container>
             <SectionHeading
               align="center"
@@ -620,7 +392,7 @@ export default async function AboutPage() {
             />
 
             {/* Natural Connected Chronology Stream */}
-            <div className="mt-10 max-w-4xl mx-auto relative pl-8 sm:pl-16 space-y-8 before:absolute before:top-6 before:bottom-6 before:left-4 sm:before:left-7 before:w-1 before:bg-gradient-to-b before:from-[#4B1458] before:via-[#D4AF6A] before:to-[#4B1458] before:rounded-full">
+            <div className="mt-7 max-w-4xl mx-auto relative pl-8 sm:pl-16 space-y-6 before:absolute before:top-6 before:bottom-6 before:left-4 sm:before:left-7 before:w-1 before:bg-gradient-to-b before:from-[#4B1458] before:via-[#D4AF6A] before:to-[#4B1458] before:rounded-full">
               {careerMilestones.map((milestone, index) => {
                 const milestoneIcons = [
                   <Shield key="0" size={20} />,
@@ -677,7 +449,7 @@ export default async function AboutPage() {
         {/* =================================================================== */}
         {/* 5. VERIFIED ACHIEVEMENTS & PUBLIC HONOURS */}
         {/* =================================================================== */}
-        <section className="py-12 lg:py-16 bg-[#FFFDF9] border-b border-[#E5DDD8]">
+        <section className="py-8 lg:py-10 bg-[#FFFDF9] border-b border-[#E5DDD8]">
           <Container>
             <SectionHeading
               align="center"
@@ -686,7 +458,7 @@ export default async function AboutPage() {
               description="Real-world leadership honors earned through uncompromised integrity, systemic reform, and dedicated national service."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mt-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mt-6">
               {verifiedAchievements.map((achievement) => (
                 <div
                   key={achievement.title}
@@ -729,7 +501,7 @@ export default async function AboutPage() {
         {/* =================================================================== */}
         {/* 8. PRESIDENTIAL INTAKE INVITATION (FINAL CTA) */}
         {/* =================================================================== */}
-        <section className="py-12 lg:py-16 bg-[#FFFDF9]">
+        <section className="py-8 lg:py-10 bg-[#FFFDF9]">
           <Container>
             <div className="bg-gradient-to-r from-[#2A0932] via-[#3B0E45] to-[#1A041E] text-white rounded-3xl p-8 sm:p-12 lg:p-14 border border-[#D4AF6A]/40 flex flex-col lg:flex-row items-center justify-between gap-8 shadow-2xl relative overflow-hidden">
               {/* Background ambient lighting */}
